@@ -9,7 +9,6 @@
 // Optional:
 //   RESEND_FROM             - sender, default "PS360 Consulting <hello@ps360.in>"
 //   LEAD_NOTIFICATION_EMAIL - lead-alert inbox, default hello@ps360.in
-//   NEXT_PUBLIC_CALENDLY_URL - booking link used in the results email
 //
 // Without RESEND_API_KEY the function logs and exits; submissions are still
 // stored in the Netlify Forms dashboard either way.
@@ -80,9 +79,6 @@ export async function handler(event) {
 
   const from = process.env.RESEND_FROM ?? "PS360 Consulting <hello@ps360.in>";
   const leadInbox = process.env.LEAD_NOTIFICATION_EMAIL ?? "hello@ps360.in";
-  const calendly =
-    process.env.NEXT_PUBLIC_CALENDLY_URL ??
-    "https://calendly.com/sanjay-sudhakar/new-meeting";
 
   const firstName = name.trim().split(/\s+/)[0] || "there";
   const pillarLines = pillars
@@ -116,9 +112,9 @@ THE PAIN POINTS YOU FLAGGED
 ${painLines || "  • (none selected)"}
 
 WHAT'S NEXT
-We'll review your results and follow up personally. If you'd rather skip ahead, book your free 20-minute diagnostic call now - we'll walk through your weakest pillar and one concrete fix you can put in place this month. No pitch, just the diagnosis.
+We'll review your results and follow up personally within one business day to set up your free 20-minute call - we'll walk through your weakest pillar and one concrete fix you can put in place this month. No pitch, just the diagnosis.
 
-Book here: ${calendly}
+If you'd rather reach us first, just reply to this email.
 
 — The PS360 Consulting team
 Customer Experience & Success Consulting

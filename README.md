@@ -47,8 +47,6 @@ guidelines, and a ready-to-assign 12-week topic calendar.
   what that supports. Before doing any actual sending, connect a real
   email provider (Mailchimp, ConvertKit, Beehiiv, or a Resend audience)
   so opt-in and unsubscribe are handled properly.
-- **Calendly booking** on `/contact` and in the diagnostic
-  (`src/lib/site-config.ts`, overridable via `NEXT_PUBLIC_CALENDLY_URL`)
 - **Click-to-call / WhatsApp** floating buttons — hidden until real numbers
   are added in `src/lib/site-config.ts`
 - Case studies and consultation CTAs throughout
@@ -59,7 +57,8 @@ guidelines, and a ready-to-assign 12-week topic calendar.
 submission. For the `diagnostic` form it sends two emails through Resend:
 
 1. **To the prospect** — their full results: score, band summary, pillar
-   breakdown, the pain points they flagged, and the Calendly booking link
+   breakdown, and the pain points they flagged (replying reaches
+   `hello@ps360.in`)
 2. **To PS360** — a lead alert with all of the above plus company/stage,
    with reply-to set to the lead's address
 
@@ -94,7 +93,6 @@ backend, so local submissions will show the error state).
 Connect the repo in Netlify and set environment variables:
 
 - `NEXT_PUBLIC_SITE_URL` — `https://ps360.in`
-- `NEXT_PUBLIC_CALENDLY_URL` — optional, enables the booking widget
 
 After the first deploy, check **Netlify → Forms** and confirm the `contact`
 and `newsletter` forms were detected, then add email notifications to

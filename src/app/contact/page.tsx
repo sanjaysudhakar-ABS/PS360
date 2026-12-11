@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import type { SVGProps } from "react";
 import { Mail, MapPin } from "lucide-react";
 import { ContactForm } from "@/components/ContactForm";
-import { CalendlyEmbed } from "@/components/CalendlyEmbed";
 import { BreadcrumbJsonLd } from "@/components/StructuredData";
 import { siteConfig } from "@/lib/site-config";
 
@@ -127,21 +126,6 @@ export default function ContactPage() {
                 <ContactForm />
               </div>
             </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="pb-20 sm:pb-24">
-        <div className="mx-auto max-w-5xl px-6 lg:px-8">
-          <h2 className="text-2xl font-semibold tracking-tight text-brand-950">
-            Or book a time directly
-          </h2>
-          <p className="mt-2 text-sm text-brand-800/70">
-            Pick a slot that works for you — no back-and-forth emails
-            required.
-          </p>
-          <div className="mt-6">
-            <CalendlyEmbed />
           </div>
         </div>
       </section>
