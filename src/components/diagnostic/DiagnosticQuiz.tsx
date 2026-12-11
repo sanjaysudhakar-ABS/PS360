@@ -753,28 +753,15 @@ function ThankYou({
         </p>
         <p className="mx-auto mt-1.5 max-w-md text-[13px] leading-relaxed text-white/55">
           We&apos;ll follow up within one business day with your full
-          breakdown and where we&apos;d start.
-          {siteConfig.calendlyUrl
-            ? " If you'd rather skip ahead, grab time directly below."
-            : ""}
+          breakdown and where we&apos;d start. If you&apos;d rather reach us
+          first, email us any time.
         </p>
-        {siteConfig.calendlyUrl ? (
-          <a
-            href={siteConfig.calendlyUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-5 inline-block rounded-lg bg-accent-500 px-5 py-3 text-sm font-semibold text-white transition hover:bg-accent-400"
-          >
-            Book your 20-min diagnostic call →
-          </a>
-        ) : (
-          <a
-            href={`mailto:${siteConfig.contact.email}`}
-            className="mt-5 inline-block rounded-lg bg-accent-500 px-5 py-3 text-sm font-semibold text-white transition hover:bg-accent-400"
-          >
-            Or email us: {siteConfig.contact.email}
-          </a>
-        )}
+        <a
+          href={`mailto:${siteConfig.contact.email}`}
+          className="mt-5 inline-block rounded-lg bg-accent-500 px-5 py-3 text-sm font-semibold text-white transition hover:bg-accent-400"
+        >
+          Email {siteConfig.contact.email}
+        </a>
         <button
           type="button"
           onClick={onRestart}
