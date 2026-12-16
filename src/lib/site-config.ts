@@ -25,6 +25,13 @@ export const siteConfig = {
     ga4Id: "G-NQ7NRH7XNY",
   },
 
+  forms: {
+    // reCAPTCHA 2 site key. Empty disables the captcha everywhere and the
+    // forms fall back to the honeypot alone. Must match SITE_RECAPTCHA_KEY in
+    // the Netlify environment, which is what Netlify verifies against.
+    recaptchaSiteKey: process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY ?? "",
+  },
+
   social: {
     linkedin: "https://www.linkedin.com/company/ps360-consulting",
   },
