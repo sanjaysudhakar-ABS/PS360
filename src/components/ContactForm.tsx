@@ -4,6 +4,8 @@ import { useState, type FormEvent } from "react";
 import { CheckCircle2, Loader2 } from "lucide-react";
 import { services } from "@/lib/services-data";
 import { siteConfig } from "@/lib/site-config";
+import { RecaptchaField, useRecaptcha } from "@/lib/recaptcha";
+import { recaptchaEnabled } from "@/lib/recaptcha-config";
 
 type Status = "idle" | "submitting" | "success" | "error";
 
@@ -39,6 +41,7 @@ export function ContactForm({
   const [fieldErrors, setFieldErrors] = useState<
     Partial<Record<string, string>>
   >({});
+  const recaptcha = useRecaptcha();
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -50,6 +53,11 @@ export function ContactForm({
       email: formData.get("email")?.toString() ?? "",
       message: formData.get("message")?.toString() ?? "",
     });
+    if (!recaptcha.satisfied) {
+      errors.recaptcha = recaptcha.loadFailed
+        ? "The spam check could not load. Please reload the page and try again."
+        : "Please confirm you're not a robot.";
+    }
     setFieldErrors(errors);
     if (Object.keys(errors).length > 0) return;
 
@@ -69,6 +77,10 @@ export function ContactForm({
         "service",
         services.find((s) => s.slug === serviceSlug)?.name ?? "General inquiry",
       );
+      // Netlify verifies this token server-side before accepting the form.
+      if (recaptchaEnabled) {
+        body.set("g-recaptcha-response", recaptcha.token);
+      }
 
       const response = await fetch("/", {
         method: "POST",
@@ -82,6 +94,8 @@ export function ContactForm({
       setStatus("success");
     } catch (error) {
       console.error("Contact form submission failed:", error);
+      // The used token is single-use; clear it so a retry gets a fresh one.
+      recaptcha.reset();
       setStatus("error");
     }
   }
@@ -104,6 +118,7 @@ export function ContactForm({
       method="POST"
       data-netlify="true"
       netlify-honeypot="bot-field"
+      data-netlify-recaptcha={recaptchaEnabled ? "true" : undefined}
       onSubmit={handleSubmit}
       className="space-y-5"
       noValidate
@@ -198,6 +213,14 @@ export function ContactForm({
           className="mt-1.5 w-full rounded-md border border-black/10 px-3.5 py-2.5 text-sm shadow-sm outline-none focus:border-accent-500 focus:ring-1 focus:ring-accent-500"
         />
         <FieldError message={fieldErrors.message} />
+      </div>
+
+      <div>
+        <RecaptchaField
+          containerRef={recaptcha.containerRef}
+          shouldRender={recaptcha.shouldRender}
+        />
+        <FieldError message={fieldErrors.recaptcha} />
       </div>
 
       {status === "error" && (

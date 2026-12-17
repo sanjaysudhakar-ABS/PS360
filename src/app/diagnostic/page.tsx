@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { DiagnosticQuiz } from "@/components/diagnostic/DiagnosticQuiz";
 import { BreadcrumbJsonLd } from "@/components/StructuredData";
 import { siteConfig } from "@/lib/site-config";
+import { recaptchaEnabled } from "@/lib/recaptcha-config";
 
 export const metadata: Metadata = {
   title: "Post-Sales Health Diagnostic — Free 3-Minute Assessment",
@@ -26,7 +27,13 @@ export default function DiagnosticPage() {
         scans. This hidden static twin (same name + fields) registers the
         form so client-side submissions are accepted.
       */}
-      <form name="diagnostic" data-netlify="true" netlify-honeypot="bot-field" hidden>
+      <form
+        name="diagnostic"
+        data-netlify="true"
+        netlify-honeypot="bot-field"
+        data-netlify-recaptcha={recaptchaEnabled ? "true" : undefined}
+        hidden
+      >
         <input type="hidden" name="form-name" value="diagnostic" />
         <input name="bot-field" type="text" />
         <input name="name" type="text" />

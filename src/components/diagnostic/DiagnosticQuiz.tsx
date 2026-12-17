@@ -17,6 +17,8 @@ import {
   painPoints,
 } from "@/lib/diagnostic-data";
 import { siteConfig } from "@/lib/site-config";
+import { RecaptchaField, useRecaptcha } from "@/lib/recaptcha";
+import { recaptchaEnabled } from "@/lib/recaptcha-config";
 
 type Stage = "intro" | "quiz" | "results" | "done";
 
@@ -416,6 +418,7 @@ function Results({
   const [otherPain, setOtherPain] = useState("");
   const [submitState, setSubmitState] = useState<"idle" | "submitting">("idle");
   const [formError, setFormError] = useState("");
+  const recaptcha = useRecaptcha({ theme: "dark" });
 
   useEffect(() => {
     const t = setTimeout(() => setBarsIn(true), 150);
@@ -477,6 +480,14 @@ function Results({
       setFormError("Pick at least one pain point above (or describe your own).");
       return;
     }
+    if (!recaptcha.satisfied) {
+      setFormError(
+        recaptcha.loadFailed
+          ? "The spam check could not load. Please reload the page and try again."
+          : "Please confirm you're not a robot below.",
+      );
+      return;
+    }
     setFormError("");
     setSubmitState("submitting");
 
@@ -499,6 +510,10 @@ function Results({
     body.append("pillars", pillarSummary);
     body.append("pain_points", painLabels);
     body.append("pain_points_other", otherPain.trim());
+    // Netlify verifies this token server-side before accepting the form.
+    if (recaptchaEnabled) {
+      body.set("g-recaptcha-response", recaptcha.token);
+    }
 
     try {
       const response = await fetch("/", {
@@ -510,6 +525,8 @@ function Results({
       onDone();
     } catch (error) {
       console.error("Diagnostic lead submission failed:", error);
+      // The used token is single-use; clear it so a retry gets a fresh one.
+      recaptcha.reset();
       setFormError(
         `Something went wrong. Please try again, or email us at ${siteConfig.contact.email}.`,
       );
@@ -597,6 +614,7 @@ function Results({
           method="POST"
           data-netlify="true"
           netlify-honeypot="bot-field"
+          data-netlify-recaptcha={recaptchaEnabled ? "true" : undefined}
           onSubmit={handleSubmit}
           noValidate
         >
@@ -693,6 +711,12 @@ function Results({
               <option value="over-5m">Over $5M revenue</option>
             </select>
           </div>
+
+          <RecaptchaField
+            containerRef={recaptcha.containerRef}
+            shouldRender={recaptcha.shouldRender}
+            className="mb-4"
+          />
 
           {formError && (
             <p className="mb-3 text-sm text-red-400">{formError}</p>
